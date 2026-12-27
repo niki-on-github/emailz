@@ -2,7 +2,10 @@ name: container
 
 on:
   workflow_dispatch:
+  pull_request:
   push:
+    branches:
+    - main
     tags:
     - "v*.*.*"
     - "v*.*"
@@ -33,12 +36,16 @@ jobs:
           # :v1.0.0,:v1,:latest
           TAGS="${TAGS},${REGISTRY_IMAGE}:latest"
         fi
+        # merge to main
+        if [[ $GITHUB_REF == refs/heads/main ]]; then
+          TAGS="${REGISTRY_IMAGE}:latest"
+        fi
         echo "tags=${TAGS}" >> $GITHUB_OUTPUT
 
         if [ "${{github.event_name}}" == "pull_request" ]; then
           echo 'push=false' >> $GITHUB_OUTPUT
           echo "cache_from=\"type=registry,ref=${REGISTRY_IMAGE}:buildcache\"" >> $GITHUB_OUTPUT
-          echo 'cache_to=""' >> $GITHUB_OUTPUT
+          echo 'cache_to=' >> $GITHUB_OUTPUT
         else
           echo 'push=true' >> $GITHUB_OUTPUT
           echo "cache_from=\"type=registry,ref=${REGISTRY_IMAGE}:buildcache\"" >> $GITHUB_OUTPUT
